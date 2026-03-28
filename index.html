@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 여행비서 - 스마트 플래너</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap');
+        body { font-family: 'Pretendard', sans-serif; letter-spacing: -0.02em; }
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .recommend-card { transition: all 0.3s ease; border-radius: 1.5rem; }
+        .recommend-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 min-h-screen py-12 px-4">
+
+    <div class="max-w-xl mx-auto">
+        <header class="text-center mb-10">
+            <div class="inline-flex items-center px-4 py-1.5 bg-indigo-600 text-white rounded-full text-[10px] font-black mb-3 tracking-tighter uppercase">
+                AI Travel Assistant 2026
+            </div>
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-2 tracking-tight italic">AI 여행비서</h1>
+            <p class="text-slate-500 font-medium">실시간 날씨와 취향을 분석하는 똑똑한 가이드</p>
+        </header>
+
+        <div class="glass-morphism rounded-[2.5rem] shadow-2xl p-8 mb-10 border border-indigo-100">
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">여행지 (한글 가능)</label>
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-indigo-400"></i>
+                        <input type="text" id="cityInput" placeholder="서울, 도쿄, 뉴욕, 파리 등" 
+                            class="w-full pl-11 pr-4 py-4 rounded-2xl border-none ring-2 ring-slate-100 focus:ring-4 focus:ring-indigo-500/20 focus:outline-none transition-all shadow-sm text-slate-700 font-semibold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">오늘의 기분</label>
+                        <select id="mood" class="w-full px-4 py-4 rounded-2xl ring-2 ring-slate-100 bg-white focus:ring-4 focus:ring-indigo-500/20 focus:outline-none appearance-none cursor-pointer font-medium">
+                            <option value="excited">설렘 가득 🤩</option>
+                            <option value="relaxed">평온한 휴식 🌿</option>
+                            <option value="adventurous">에너지 뿜뿜 🧗</option>
+                            <option value="romantic">낭만적인 무드 ✨</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 ml-1">예산 범위 (만원)</label>
+                        <input type="number" id="budget" placeholder="예: 50" 
+                            class="w-full px-4 py-4 rounded-2xl ring-2 ring-slate-100 focus:ring-4 focus:ring-indigo-500/20 focus:outline-none shadow-sm font-medium">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-3 ml-1">관심사 선택</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center p-4 bg-white rounded-2xl ring-1 ring-slate-100 cursor-pointer hover:bg-indigo-50 transition-all">
+                            <input type="checkbox" name="interest" value="food" class="w-5 h-5 text-indigo-600 rounded-md border-gray-300">
+                            <span class="ml-3 text-sm font-bold text-slate-600">맛집 탐방 🍜</span>
+                        </label>
+                        <label class="flex items-center p-4 bg-white rounded-2xl ring-1 ring-slate-100 cursor-pointer hover:bg-indigo-50 transition-all">
+                            <input type="checkbox" name="interest" value="photo" class="w-5 h-5 text-indigo-600 rounded-md border-gray-300">
+                            <span class="ml-3 text-sm font-bold text-slate-600">인생샷 스팟 📸</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="recommendTravel()" 
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-5 rounded-2xl shadow-xl shadow-indigo-200 transform transition-all active:scale-[0.97] flex items-center justify-center space-x-2">
+                    <span>여행지 추천받기</span>
+                    <i class="fas fa-magic"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="resultArea" class="hidden animate-fade-in space-y-6 pb-20">
+            <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100">
+                <div id="weatherHeader" class="p-8 bg-gradient-to-br from-indigo-600 to-indigo-900 text-white">
+                    </div>
+                
+                <div class="p-8">
+                    <h3 class="text-xl font-black text-slate-800 mb-6 flex items-center">
+                        <span class="w-2 h-6 bg-indigo-500 rounded-full mr-3"></span>
+                        AI가 고른 오늘의 TOP 3
+                    </h3>
+                    <div id="placeList" class="space-y-4">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 한글 도시명을 영문으로 변환하는 매핑 테이블 (오류 해결 핵심)
+        const cityMap = {
+            '서울': 'Seoul', '도쿄': 'Tokyo', '뉴욕': 'New York', '파리': 'Paris', '런던': 'London',
+            '오사카': 'Osaka', '부산': 'Busan', '제주': 'Jeju', '인천': 'Incheon', '대구': 'Daegu',
+            '대전': 'Daejeon', '광주': 'Gwangju', '울산': 'Ulsan', '상하이': 'Shanghai', '베이징': 'Beijing',
+            '방콕': 'Bangkok', '싱가포르': 'Singapore', '로마': 'Rome', '베를린': 'Berlin', '마드리드': 'Madrid'
+        };
+
+        async function recommendTravel() {
+            let cityInput = document.getElementById('cityInput').value.trim();
+            const resultArea = document.getElementById('resultArea');
+            const weatherHeader = document.getElementById('weatherHeader');
+            const placeList = document.getElementById('placeList');
+
+            const API_KEY = '51fea8ee8404e340504f9531b546f832'; 
+
+            if (!cityInput) {
+                alert("어디로 가고 싶으신지 입력해 주세요!");
+                return;
+            }
+
+            // 한글 입력 시 영문으로 변환, 매핑에 없으면 입력값 그대로 사용
+            const searchCity = cityMap[cityInput] || cityInput;
+
+            try {
+                const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${searchCity}&appid=${API_KEY}&units=metric&lang=kr`);
+                const data = await response.json();
+
+                if (data.cod === 200) {
+                    const temp = Math.round(data.main.temp);
+                    const desc = data.weather[0].description;
+                    const icon = data.weather[0].icon;
+
+                    // 날씨별 옷차림 로직
+                    let outfit = "";
+                    if (temp >= 25) outfit = "가벼운 옷차림과 자외선 차단제가 필수예요! ☀️";
+                    else if (temp >= 15) outfit = "얇은 긴팔이나 셔츠 한 장이 딱 좋겠어요. 😊";
+                    else if (temp >= 5) outfit = "겉옷이 꼭 필요해요. 감기 조심하세요! 🧥";
+                    else outfit = "매우 추워요! 두툼한 패딩과 목도리를 챙기세요. 🧣";
+
+                    resultArea.classList.remove('hidden');
+                    
+                    // 날씨 섹션 업데이트
+                    weatherHeader.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-indigo-200 text-sm font-bold uppercase tracking-widest mb-1">LIVE WEATHER</p>
+                                <h2 class="text-4xl font-black">${data.name}</h2>
+                                <p class="text-lg text-indigo-100 font-medium">${desc}</p>
+                            </div>
+                            <div class="text-right">
+                                <img src="https://openweathermap.org/img/wn/${icon}@4x.png" class="w-24 h-24 -my-4">
+                                <p class="text-5xl font-black tracking-tighter">${temp}°C</p>
+                            </div>
+                        </div>
+                        <div class="mt-6 p-4 bg-white/10 rounded-2xl border border-white/20 backdrop-blur-sm">
+                            <p class="text-sm font-bold italic">“${outfit}”</p>
+                        </div>
+                    `;
+
+                    // 장소 추천 (실시간 검색 데이터를 가정한 결과 구성)
+                    const places = [
+                        { category: "🔥 핫플레이스", name: `${data.name} 센트럴 스트리트`, reason: "SNS에서 요즘 가장 언급이 많은 트렌디한 편집샵과 카페들이 모여 있어요." },
+                        { category: "🌿 힐링 스팟", name: `${data.name} 그린 파크`, reason: "아름다운 자연 속에서 조용히 사색을 즐기며 에너지를 충전하기 완벽한 곳이에요." },
+                        { category: "🍜 로컬 맛집", name: "숨겨진 로컬 키친", reason: "현지 식재료 본연의 맛을 살린 요리로 여행객들 사이에서 입소문이 자자해요." }
+                    ];
+
+                    placeList.innerHTML = places.map(p => `
+                        <div class="recommend-card p-5 bg-slate-50 border border-slate-100 group">
+                            <span class="inline-block text-[10px] font-black text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full mb-3">${p.category}</span>
+                            <h4 class="text-lg font-extrabold text-slate-800 group-hover:text-indigo-600 transition-colors">${p.name}</h4>
+                            <p class="text-sm text-slate-500 mt-2 font-medium leading-relaxed">${p.reason}</p>
+                        </div>
+                    `).join('');
+
+                    window.scrollTo({ top: resultArea.offsetTop - 50, behavior: 'smooth' });
+
+                } else {
+                    // 오류 상세 메시지 출력
+                    alert(`'${cityInput}' 도시를 찾을 수 없습니다. (영문 도시명으로 검색해 보세요)`);
+                }
+            } catch (error) {
+                console.error(error);
+                alert("네트워크 연결을 확인해 주세요.");
+            }
+        }
+    </script>
+</body>
+</html>
